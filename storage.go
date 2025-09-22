@@ -6,6 +6,15 @@ import (
 	_ "github.com/lib/pq"
 )
 
+type Storage interface {
+	CreateUser(*User) error
+	GetUserById(int) (*User, error)
+	CreateProduct(*Product) error
+	UpdateProduct(*Product) error
+	DeleteProduct(int) error
+	GetAllProducts() error
+}
+
 type PostgressStore struct {
 	db *sql.DB
 }
@@ -44,8 +53,8 @@ func (s *PostgressStore) createProductTable() error {
 		id serial primary key,
 		name VARCHAR(50),
 		quantity VARCHAR(50),
-		image serial,
-		price serial
+		image VARCHAR(100),
+		price VARCHAR(50)
 	)`
 
 	_, err := s.db.Exec(query)

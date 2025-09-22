@@ -12,7 +12,7 @@ type Storage interface {
 	CreateProduct(*Product) error
 	UpdateProduct(*Product) error
 	DeleteProduct(int) error
-	GetAllProducts() error
+	GetAllProducts() ([]*Product, error)
 }
 
 type PostgressStore struct {

@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 
 	"github.com/gorilla/mux"
@@ -26,24 +27,26 @@ func (s *APIServer) Run() {
 	router.HandleFunc("/products", makeHTTPHandlerFunc(s.handleProduct))
 	// router.HandleFunc("/users", s.handleUser)
 
+	log.Println("JSON API server running on port: ", s.listenAddr)
+
 	http.ListenAndServe(s.listenAddr, router)
 }
 
 func (s *APIServer) handleProduct(w http.ResponseWriter, r *http.Request) error {
 	if r.Method == "GET" {
-		s.handleGetAllProducts(w, r)
+		return s.handleGetAllProducts(w, r)
 	}
 
 	if r.Method == "POST" {
-		s.handleCreateProduct(w, r)
+		return s.handleCreateProduct(w, r)
 	}
 
 	if r.Method == "DELETE" {
-		s.handleDeleteProduct(w, r)
+		return s.handleDeleteProduct(w, r)
 	}
 
 	if r.Method == "PATCH" {
-		s.handleUpdateProduct(w, r)
+		return s.handleUpdateProduct(w, r)
 	}
 
 	return fmt.Errorf("method not allowed %s", r.Method)
@@ -66,7 +69,11 @@ func (s *APIServer) handleCreateProduct(w http.ResponseWriter, r *http.Request) 
 		return err
 	}
 
+	log.Println(createProductReq)
+
 	newProduct := NewProduct(createProductReq.Name, createProductReq.Quantity, createProductReq.Image, createProductReq.Price)
+
+	log.Println(newProduct, r.Body)
 
 	err := s.store.CreateProduct(newProduct)
 

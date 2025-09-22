@@ -8,8 +8,8 @@ import (
 )
 
 type Storage interface {
-	CreateUser(*User) error
-	GetUserById(int) (*User, error)
+	// CreateUser(*User) error
+	// GetUserById(int) (*User, error)
 	CreateProduct(*Product) error
 	UpdateProduct(*Product) error
 	DeleteProduct(int) error
@@ -76,10 +76,12 @@ func (s *PostgressStore) createUserTable() error {
 }
 
 func (s *PostgressStore) CreateProduct(product *Product) error {
-	query := `INSERT INTO Product (name, quantity, image, price) values ($1, $2, $3, $4, $5)`
-	resp, err := s.db.Query(query, product.Name, product.Quantity, product.Image, product.Price)
+	query := `INSERT INTO Product (name, quantity, image, price) values ($1, $2, $3, $4)`
+	fmt.Println(product.Name, product.Quantity, product.Image, product.Price)
+	resp, err := s.db.Exec(query, product.Name, product.Quantity, product.Image, product.Price)
 
 	if err != nil {
+		fmt.Println(err)
 		return err
 	}
 
@@ -121,7 +123,7 @@ func (s *PostgressStore) DeleteProduct(id int) error {
 }
 
 func (s *PostgressStore) UpdateProduct(product *Product) error {
-	query := `UPDATE TABLE Product SET name = $1, quantity = $2, image = $3, price = $4 WHERE id = $5`
+	query := `UPDATE Product SET name = $1, quantity = $2, image = $3, price = $4 WHERE id = $5`
 	_, err := s.db.Exec(query, product.Name, product.Quantity, product.Image, product.Price, product.ID)
 
 	if err != nil {
@@ -132,9 +134,9 @@ func (s *PostgressStore) UpdateProduct(product *Product) error {
 }
 
 func scanIntoAccount(rows *sql.Rows) (*Product, error) {
-	product := &Product{}
+	product := new(Product)
 
-	err := rows.Scan(product.ID, product.Name, product.Quantity, product.Image, product.Price)
+	err := rows.Scan(&product.ID, &product.Name, &product.Quantity, &product.Image, &product.Price)
 
 	if err != nil {
 		return nil, err

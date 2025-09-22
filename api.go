@@ -49,7 +49,7 @@ func (s *APIServer) handleProduct(w http.ResponseWriter, r *http.Request) error 
 	return fmt.Errorf("method not allowed %s", r.Method)
 }
 
-func (s *APIServer) handleGetAllProducts(w http.ResponseWriter, r *http.Request) error {
+func (s *APIServer) handleGetAllProducts(w http.ResponseWriter, _ *http.Request) error {
 	products, err := s.store.GetAllProducts()
 
 	if err != nil {

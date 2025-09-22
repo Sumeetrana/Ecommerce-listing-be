@@ -2,6 +2,7 @@ package main
 
 import (
 	"database/sql"
+	"fmt"
 
 	_ "github.com/lib/pq"
 )
@@ -72,4 +73,72 @@ func (s *PostgressStore) createUserTable() error {
 
 	_, err := s.db.Exec(query)
 	return err
+}
+
+func (s *PostgressStore) CreateProduct(product *Product) error {
+	query := `INSERT INTO Product (name, quantity, image, price) values ($1, $2, $3, $4, $5)`
+	resp, err := s.db.Query(query, product.Name, product.Quantity, product.Image, product.Price)
+
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("%+v\n", resp)
+
+	return nil
+}
+
+func (s *PostgressStore) GetAllProducts() ([]*Product, error) {
+	query := `SELECT * FROM Product`
+	rows, err := s.db.Query(query)
+
+	if err != nil {
+		return nil, err
+	}
+
+	products := []*Product{}
+
+	for rows.Next() {
+		product, err := scanIntoAccount(rows)
+		if err != nil {
+			return nil, err
+		}
+
+		products = append(products, product)
+	}
+
+	return products, nil
+}
+
+func (s *PostgressStore) DeleteProduct(id int) error {
+	_, err := s.db.Exec("DELETE FROM Product WHERE ID = $1", id)
+
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (s *PostgressStore) UpdateProduct(product *Product) error {
+	query := `UPDATE TABLE Product SET name = $1, quantity = $2, image = $3, price = $4 WHERE id = $5`
+	_, err := s.db.Exec(query, product.Name, product.Quantity, product.Image, product.Price, product.ID)
+
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func scanIntoAccount(rows *sql.Rows) (*Product, error) {
+	product := &Product{}
+
+	err := rows.Scan(product.ID, product.Name, product.Quantity, product.Image, product.Price)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return product, nil
 }

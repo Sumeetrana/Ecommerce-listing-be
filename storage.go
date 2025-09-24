@@ -3,6 +3,8 @@ package main
 import (
 	"database/sql"
 	"fmt"
+	"os"
+	"time"
 
 	_ "github.com/lib/pq"
 )
@@ -21,8 +23,28 @@ type PostgressStore struct {
 }
 
 func NewPostgresStore() (*PostgressStore, error) {
-	connStr := "user=postgres password=gobank port=5433 dbname=postgres sslmode=disable"
-	db, err := sql.Open("postgres", connStr)
+	connStr := fmt.Sprintf("user=%s password=%s host=%s port=%s dbname=%s sslmode=disable",
+		os.Getenv("DB_USER"),
+		os.Getenv("DB_PASSWORD"),
+		os.Getenv("DB_HOST"),
+		os.Getenv("DB_PORT"),
+		os.Getenv("DB_NAME"))
+	// db, err := sql.Open("postgres", connStr)
+
+	var db *sql.DB
+	var err error
+
+	for i := 0; i < 10; i++ { // retry 10 times
+		db, err = sql.Open("postgres", connStr)
+		if err == nil {
+			err = db.Ping()
+		}
+		if err != nil {
+			return nil, err
+		}
+		fmt.Println("Waiting for Postgres... retrying in 2s")
+		time.Sleep(2 * time.Second)
+	}
 
 	if err != nil {
 		return nil, err
